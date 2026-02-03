@@ -152,10 +152,45 @@ export const getRecommendations = async (req, res) => {
       track_genre: song.track_genre,
     }));
 
-    console.log('Sending features to ML service:', JSON.stringify(songFeatures, null, 2));
+    const requiredFields = [
+      'track_id',
+      'track_name',
+      'artists',
+      'album_name',
+      'popularity',
+      'duration_ms',
+      'explicit',
+      'danceability',
+      'energy',
+      'key',
+      'loudness',
+      'mode',
+      'speechiness',
+      'acousticness',
+      'instrumentalness',
+      'liveness',
+      'valence',
+      'tempo',
+      'time_signature',
+      'track_genre',
+    ];
+
+    const validSongFeatures = songFeatures.filter((song) =>
+      requiredFields.every((field) => song[field] !== null && song[field] !== undefined)
+    );
+
+    if (validSongFeatures.length === 0) {
+      return res.status(400).json({
+        error: 'No tracks have complete feature data. The local dataset may not include this playlist.',
+      });
+    }
+
+    console.log(
+      `Sending ${validSongFeatures.length}/${songFeatures.length} tracks to ML service`
+    );
 
     // Send features to the ML service for genre prediction
-    const genrePrediction = await predictGenre(songFeatures);
+    const genrePrediction = await predictGenre(validSongFeatures);
     console.log('ML Service Response:', genrePrediction);
 
     // Use the predicted genre to get recommendations from Spotify
@@ -164,8 +199,9 @@ export const getRecommendations = async (req, res) => {
 
     res.status(200).json({ recommendations });
   } catch (error) {
-    console.error('Error getting recommendations:', error.message || error.response?.data || error);
-    res.status(500).json({ error: 'Failed to get recommendations' });
+    const details = error.response?.data || error.message || error;
+    console.error('Error getting recommendations:', details);
+    res.status(500).json({ error: 'Failed to get recommendations', details });
   }
 };
 

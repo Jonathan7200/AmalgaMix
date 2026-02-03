@@ -101,10 +101,46 @@ cd amalgamix
 # Frontend
 cd frontend && npm install
 
-# Backend
-cd ../backend && npm install
+# Backend API
+cd ../backend/server && npm install
 
 # ML Model API
-cd ../ml_model && pip install -r requirements.txt
+cd ../backend/ml_model && pip install -r ../../requirements.txt
 
+# Python virtual environment (recommended)
+# From repo root:
+python3 -m venv .venv
+source .venv/bin/activate
+# Then install requirements:
+pip install -r requirements.txt
+
+# When finished, deactivate:
+deactivate
+
+
+
+```
+## Running Locally
+1. Terminal 1 (ML API)
+```bash
+source .venv/bin/activate
+cd backend/ml_model
+uvicorn main:app --reload --port 8000
+```
+2. Terminal 2 (Backend API)
+```bash
+cd backend/server
+npm start
+```
+3. Terminal 3 (Frontend)
+```bash
+cd frontend
+npm start
+```
+
+Optional: run the ML API via npm from `backend/server`
+```bash
+cd backend/server
+npm run ml
+```
 

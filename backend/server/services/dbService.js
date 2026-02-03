@@ -13,7 +13,11 @@ const connectDB = async () => {
         //     useUnifiedTopology: true,
         //     useNewUrlParser: true
         // });
-        const conn = await mongoose.connect(MONGO_URI)
+        const mongoUri = process.env.MONGO_URI || process.env.MONGO;
+        if (!mongoUri) {
+            throw new Error("MONGO_URI is not set in environment.");
+        }
+        const conn = await mongoose.connect(mongoUri);
         console.log(`mongo database is connected!!! ${conn.connection.host} `);
     } catch (error) {
         console.error(`Error: ${error} `);

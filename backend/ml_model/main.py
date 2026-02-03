@@ -2,8 +2,17 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import numpy as np
+import sys
+import tensorflow as tf
+import keras
 import pickle
 import os
+from pathlib import Path
+from tensorflow.keras.models import load_model as keras_load_model
+try:
+    from tensorflow.keras.saving.legacy import load_model as legacy_load_model
+except Exception:  # pragma: no cover - legacy loader may not exist in all TF versions
+    legacy_load_model = None
 import pandas as pd
 from typing import List
 import joblib
@@ -68,15 +77,36 @@ class GenresRequest(BaseModel):
 
 # Use startup event handler to load the model
 @app.on_event("startup")
-def load_model():
+def load_model_on_startup():
     global model
-    model_path = os.getenv('MODEL_PATH', 'models/model_74.pkl')
+    print(f"Python executable: {sys.executable}")
+    print(f"TensorFlow version: {tf.__version__}")
+    print(f"Keras version: {keras.__version__}")
+    default_path = Path(__file__).resolve().parent / 'model_74.h5'
+    model_path = Path(os.getenv('MODEL_PATH', str(default_path)))
     try:
-        with open(model_path, 'rb') as f:
-            model = pickle.load(f)
-        print("Model loaded successfully.")
+        if model_path.suffix == '.h5':
+            if legacy_load_model is not None:
+                model = legacy_load_model(model_path)
+            else:
+                model = keras_load_model(model_path, compile=False)
+        else:
+            with open(model_path, 'rb') as f:
+                model = pickle.load(f)
+        print(f"Model loaded successfully from {model_path}.")
     except Exception as e:
-        print(f"Error loading model: {e}")
+        fallback = Path(__file__).resolve().parent / 'model_74.h5'
+        if model_path != fallback:
+            try:
+                if legacy_load_model is not None:
+                    model = legacy_load_model(fallback)
+                else:
+                    model = keras_load_model(fallback, compile=False)
+                print(f"Model loaded successfully from {fallback}.")
+                return
+            except Exception as fallback_error:
+                print(f"Error loading model from {fallback}: {fallback_error}")
+        print(f"Error loading model from {model_path}: {e}")
         model = None  # If model fails to load, set to None
 
 @app.get("/testfastapi")
