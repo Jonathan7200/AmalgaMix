@@ -1,0 +1,17 @@
+{
+  "name": "amalgamix-root",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "frontend": "npm run start -w frontend",
+    "backend": "npm run start -w backend",
+    "ml": "npm run ml -w backend",
+    "dev": "concurrently \"npm run ml\" \"npm run backend\" \"npm run frontend\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0"
+  }
+}

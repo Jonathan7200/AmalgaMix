@@ -98,49 +98,56 @@ Two architectures were explored:
 git clone https://github.com/yourusername/amalgamix.git
 cd amalgamix
 
-# Frontend
-cd frontend && npm install
+# Install JS dependencies (npm workspaces)
+npm install
 
-# Backend API
-cd ../backend/server && npm install
-
-# ML Model API
-cd ../backend/ml_model && pip install -r ../../requirements.txt
+# Optional: install a single workspace only
+# npm install -w frontend
+# npm install -w backend
 
 # Python virtual environment (recommended)
-# From repo root:
 python3 -m venv .venv
 source .venv/bin/activate
-# Then install requirements:
+
+# ML Model API dependencies
 pip install -r requirements.txt
 
 # When finished, deactivate:
 deactivate
-
-
-
 ```
+
+### Environment Variables
+- `frontend/.env`:
+  - `REACT_APP_SPOTIFY_CLIENT_ID=...`
+- `backend/.env`:
+  - `MONGO_URI=...` (or `MONGO=...`)
+
 ## Running Locally
+
+Option A: run everything from the repo root (requires venv active so `uvicorn` is on PATH)
+```bash
+source .venv/bin/activate
+npm run dev
+```
+
+Option B: run each service in its own terminal
+
 1. Terminal 1 (ML API)
 ```bash
 source .venv/bin/activate
-cd backend/ml_model
-uvicorn main:app --reload --port 8000
-```
-2. Terminal 2 (Backend API)
-```bash
-cd backend/server
-npm start
-```
-3. Terminal 3 (Frontend)
-```bash
-cd frontend
-npm start
-```
-
-Optional: run the ML API via npm from `backend/server`
-```bash
-cd backend/server
 npm run ml
 ```
 
+2. Terminal 2 (Backend API)
+```bash
+npm run backend
+```
+
+3. Terminal 3 (Frontend)
+```bash
+npm run frontend
+```
+
+Notes:
+- The ML API command uses `uvicorn` from the active venv.
+- Spotify redirect URI should be set to `http://127.0.0.1:3000/callback`.
